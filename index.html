@@ -86,7 +86,7 @@ h3{font-size:22px;margin:24px 0 4px}
   <h1>晚餐外帶揪團點餐</h1>
   <p class="sub">宜蘭渡小月・店內全菜單都能外帶。選好想吃的，按「用 LINE 傳給超哥」就完成。</p>
   <p class="star">招牌「仙草燉雞湯」超哥一定會點，大家不用再點。</p>
-  <nav class="tabs"><a href="#order" id="tOrder">我要點餐</a><a href="#summary" id="tSum">彙整（超哥用）</a></nav>
+  <nav class="tabs" id="tabs" hidden><a href="#order" id="tOrder">我要點餐</a><a href="#summary" id="tSum">彙整（超哥用）</a></nav>
 </div></header>
 
 <div id="vOrder">
@@ -191,7 +191,11 @@ $('paste').addEventListener('input',()=>{summarize();try{localStorage.setItem('d
 $('clr').addEventListener('click',()=>{$('paste').value='';try{localStorage.removeItem('dsy-paste2')}catch(e){}summarize()});
 $('copyShop').addEventListener('click',async()=>{if(!shop){$('msg2').textContent='先貼上點餐訊息';return}try{await navigator.clipboard.writeText(shop);$('msg2').textContent='點菜清單已複製，可以直接念給店家或傳 LINE'}catch(e){$('msg2').textContent='無法自動複製，請手動選取'}});
 
-function route(){const s=location.hash==='#summary';$('vOrder').hidden=s;$('vSum').hidden=!s;$('bar').hidden=s;$('tOrder').classList.toggle('on',!s);$('tSum').classList.toggle('on',s);document.body.style.paddingBottom=s?'24px':''}
+const KEY='#ch-k7q2';let admin=location.hash===KEY;
+try{if(admin)localStorage.setItem('dsy-admin','1');admin=admin||localStorage.getItem('dsy-admin')==='1'}catch(e){}
+if(location.hash===KEY)history.replaceState(null,'',location.pathname+'#summary');
+$('tabs').hidden=!admin;
+function route(){const s=admin&&location.hash==='#summary';$('vOrder').hidden=s;$('vSum').hidden=!s;$('bar').hidden=s;$('tOrder').classList.toggle('on',!s);$('tSum').classList.toggle('on',s);document.body.style.paddingBottom=s?'24px':''}
 addEventListener('hashchange',route);
 route();render();summarize();
 }
